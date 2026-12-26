@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "pack_id": "rocko-gamedev-skills",
+  "pack_kind": "skill_pack",
+  "name": "Rocko GameDev Skills",
+  "version": "1.0.0",
+  "description": "Curated game development workflows covering fixed-timestep loops, Three.js scene QA, Phaser 2D game feel, Godot Engine architecture, Unreal Engine performance, and studio production coordination.",
+  "author": "aivrar",
+  "license": "MIT",
+  "recommended_apps": [],
+  "skills": [
+    {
+      "name": "game-loop-architecture",
+      "description": "Design deterministic fixed-timestep game loops, explicit game state machines, input decoupling, and zero-allocation update pipelines.",
+      "file": "skills/game-loop-architecture.md",
+      "allowed_tools": []
+    },
+    {
+      "name": "gamedev-studio-coordination",
+      "description": "Coordinate design, engineering, art, audio, and QA around vertical slices, explicit asset contracts, structured playtests, and deterministic ship gates.",
+      "file": "skills/gamedev-studio-coordination.md",
+      "allowed_tools": []
+    },
+    {
+      "name": "godot-scene-and-gdscript",
+      "description": "Structure Godot Engine projects with composable scene trees, signal-up communication, strictly typed GDScript, and deterministic export checks.",
+      "file": "skills/godot-scene-and-gdscript.md",
+      "allowed_tools": []
+    },
+    {
+      "name": "phaser-2d-game-feel",
+      "description": "Craft responsive Phaser 2D gameplay with clean scene lifecycle management, input buffering, coyote time, fair hitboxes, and restrained visual feedback.",
+      "file": "skills/phaser-2d-game-feel.md",
+      "allowed_tools": []
+    },
+    {
+      "name": "threejs-playable-scene-qa",
+      "description": "Build and audit playable Three.js scenes for stable frame rates, strict GPU memory disposal, lighting balance, resize handling, and headless playability QA.",
+      "file": "skills/threejs-playable-scene-qa.md",
+      "allowed_tools": []
+    },
+    {
+      "name": "unreal-blueprint-and-perf",
+      "description": "Architect Unreal Engine gameplay across Blueprints and C++, enforce strict Actor Tick hygiene, manage soft asset references, and profile frame bottlenecks.",
+      "file": "skills/unreal-blueprint-and-perf.md",
+      "allowed_tools": []
+    }
+  ],
+  "seasoning_receipt": {
+    "mined_patterns": 0,
+    "curated_lessons": 10,
+    "knowledge_records": 0,
+    "distilled_skills": 6,
+    "redactions_applied": 0,
+    "built_at": "2026-12-26T00:00:00+00:00"
+  },
+  "source": {
+    "kind": "local",
+    "repo_slug": null,
+    "commit_sha": null,
+    "tag": "v1.0.0"
+  }
+}

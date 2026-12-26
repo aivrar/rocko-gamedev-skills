@@ -1,34 +1,31 @@
 ---
 name: threejs-playable-scene-qa
-description: "Build and audit playable Three.js scenes for stable frame rates, strict GPU memory disposal, lighting balance, resize handling, and headless playability QA."
+description: "Build and audit playable Three.js scenes for stable frame rates, strict GPU memory disposal, lighting balance, resize resilience, and headless playability QA."
 ---
 
-# Three.js Playable Scene QA
+# Three.js playable scene QA
 
-Use this procedure when building or reviewing interactive Three.js browser games and playable 3D scenes.
+## Bring up a known viewport and lighting baseline
 
-## 1. Renderer and Viewport Baseline
-- Clamp pixel ratio with `Math.min(window.devicePixelRatio, 2)` so high-DPI laptops do not quadruple fragment shader cost.
-- Enable ACES filmic tone mapping and correct sRGB output color space so PBR materials stay readable without clipped highlights.
-- Handle viewport resize deterministically: update camera aspect ratio, call `camera.updateProjectionMatrix()`, and resize renderer and any post-processing targets together.
-- Attach `webglcontextlost` and `webglcontextrestored` handlers so the scene pauses gracefully and recovers cleanly if the GPU resets.
+Create the renderer against the actual canvas, await async initialization on WebGPU, and confirm the supported backend before entering gameplay. Start with an unlit mesh in the camera frustum. Add a neutral roughness ramp, gray card, shadow receiver, and emissive swatch. Lock exposure for comparison, use a documented tone mapper such as ACES Filmic, and present with sRGB output. Keep scene color linear through HDR work and apply tone mapping and output encoding once at the final output stage. Validate that the character silhouette reads under both key light and fill and that the floor contact survives the darkest gameplay exposure. Start with one shadowed directional light and a tightly fitted shadow frustum. Orbit and walk along a low-angle surface to check swimming, acne, and detached shadows.
 
-## 2. Draw-Call and Asset Budgets
-- Keep active draw calls under 100 for web scenes targeting integrated GPUs; batch static props with `InstancedMesh` or merged buffer geometries.
-- Cap shadow-casting lights to one primary directional light with a tight orthographic shadow frustum snapped to texel increments to stop shadow swimming.
-- Audit texture dimensions before loading: prefer power-of-two textures (512 to 2048 px) with mipmaps and avoid uncompressed 4K maps on minor props.
+Use a ResizeObserver on the canvas container. Skip allocation while either CSS dimension is zero. Cap effective DPR at 2, use CSS dimensions for camera aspect and UI layout, and update the camera projection and renderer size together. Use the actual drawing-buffer dimensions for physical-pixel passes and resize resolution-dependent targets, history, and shader uniforms together. Check each composer API's pixel-ratio policy so DPR is applied once. Test changing monitor DPR even when CSS dimensions stay constant. Verify the first rendered frame shows the focal subject, a landmark, and a floor reference. Test narrow desktop width around 960 CSS pixels, a tall viewport, and pointer picking after resize. Verify pitch clamps, camera collision pullback, and input release on blur, pause, pointer lock loss, and focus regain.
 
-## 3. Strict Resource Disposal
-- Track every dynamically created `BufferGeometry`, `Material`, `Texture`, and `WebGLRenderTarget` inside a scene resource registry.
-- On scene teardown or level switch, traverse the scene graph, call `.dispose()` on geometries, materials, and texture maps, cancel `requestAnimationFrame`, and remove DOM event listeners.
-- Inspect `renderer.info.memory` (`geometries` and `textures`) before and after five scene reloads; counts must return to baseline.
+## Trace black frames to the first failing stage
 
-## 4. Camera, Collision, and Control Readability
-- Verify the initial camera framing shows the focal subject, primary landmark, and clear floor reference on the very first rendered frame.
-- Clamp camera pitch to prevent gimbal lock and add gentle collision pullback when walls obstruct the line of sight.
-- Ensure keyboard and pointer controls release cleanly on window blur so movement keys never stick.
+1. For a blank canvas, inspect runtime errors, shader diagnostics, backend initialization, and failed asset requests. Confirm animation callbacks execute, the canvas has nonzero CSS and drawing-buffer sizes, and CSS layers allow it to show. Switch to a direct render with a solid clear color and known unlit mesh. If the clear appears but the mesh is missing, check camera transforms, clip planes, object layers, bounds, and culling. Restore lighting, assets, and each post pass in sequence and record the first failing stage.
+2. For an HDR bloom blackout, inspect the linear scene target before bloom, then the bright pass, each downsample, and the final composite. Use a diagnostic shader to flag non-finite values and record the first affected pass. Guard normalization of zero vectors, division by tiny denominators, and fractional powers of negative inputs. Use a format and finite range appropriate for the HDR values, and check tone mapping and output encoding only after HDR compositing. Recheck exposure, highlights, and the original repro on both backends.
+3. For a depth feedback loop, inspect pass inputs and attachments in a GPU capture. A pass that samples scene depth must use a separate destination or a copied depth texture so the same image is never sampled while attached for drawing in that pass. Ping-pong color targets between effects, resolve multisampled inputs before sampling, and preserve or copy depth explicitly before clearing or recycling a target. Validate after resize and while toggling the effect.
+4. On WebGL context loss, prevent default on the event when recovery is supported, suspend drawing, and display a recovery state. After restoration, recreate application-owned resources and rebuild temporal history before resuming. Exercise this with the browser's context loss extension when available. On WebGPU, exercise the application's device-loss and renderer recreation path. Run through the scene again after recovery and check for duplicate callbacks and listeners.
 
-## 5. Playability QA Gate
-- Confirm zero uncaught runtime exceptions, zero shader compilation warnings, and zero missing asset 404 responses during startup and core gameplay.
-- Verify frame stability under continuous camera movement and particle bursts using `renderer.info.render.calls` and p95 frame-time measurements.
-- Confirm the scene remains playable at narrow desktop widths (960 px) as well as standard 16:9 viewports.
+## Dispose by ownership and gate repeat loads
+
+Track ownership when resources are created or acquired. Include `BufferGeometry`, each `Material` in multi-material meshes, textures and render targets, environment maps, PMREM outputs, shadow resources, post passes, skeletons, and instancing buffers with explicit disposal hooks. A material's `.dispose()` leaves its textures alive. Keep shared assets under reference counting or a cache owner so one level cannot free another level's active texture. Let a render target own its attachments and dispose each owned resource once. Close owned `ImageBitmap` sources only when they are no longer needed for upload or restoration.
+
+On teardown, stop the animation loop, detach controls, observers, and event handlers, then invalidate the scene generation and abort outstanding loads where supported. A completion arriving after teardown must release resources it acquired, according to ownership. Remove scene references and call `.dispose()` on owned resources. Dispose the renderer if its host is also shutting down. Keep the renderer alive for level reload tests and compare `renderer.info.memory.geometries` and `renderer.info.memory.textures` with an empty-scene baseline after representative warmup. Account for renderer-owned caches and use the backend's supported metrics where counters differ. Run at least five load, play, and unload cycles, measuring at the same idle point after uploads and teardown settle. Require counts to return to the warmed baseline and track byte estimates and retained heap so rising resource size also fails the gate.
+
+## Automate playability and verify performance on hardware
+
+In a headless browser, register page error, console, asset response, and shader diagnostic listeners before navigation. Wait for an explicit readiness signal after assets, collision, and the first draw. Feed deterministic input to a short route that moves from spawn, crosses a collision boundary, completes the central interaction, pauses, resumes, and restarts. Assert state and position changes in addition to using fixed-camera screenshots. Fail on uncaught exceptions, shader compile warnings, missing required assets, or a blank output. Exercise resize, focus loss mid-keypress, and five or more reloads against the same production build. Use fixed seeds, exposure, camera, and frame times for image comparison, with region tolerances calibrated to the renderer.
+
+Use the named integrated GPU tier for timing, because headless software rendering has different costs. Record p95 frame interval under camera motion and particle bursts alongside aggregate draw calls from all passes, shadow and reflection cost, and peak residency. Start with a p95 interval at or below 18 ms and fewer than 100 submitted draws per frame at 720p on the 60 Hz tier. Include the scene route, device, browser, renderer, frame trace, and reload counts in the QA result so failures can be reproduced.

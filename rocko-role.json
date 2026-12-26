@@ -3,40 +3,118 @@
   "pack_id": "rocko-gamedev-skills",
   "pack_kind": "skill_pack",
   "name": "Rocko GameDev Skills",
-  "version": "1.0.0",
-  "description": "Curated game development workflows covering fixed-timestep loops, Three.js scene QA, Phaser 2D game feel, Godot Engine architecture, Unreal Engine performance, and studio production coordination.",
+  "version": "2.0.0",
+  "description": "Production game-making craft across photoreal rendering, art styles, performance, engines, gameplay, procedural systems, audio, networking, and studio delivery.",
   "author": "aivrar",
   "license": "MIT",
   "recommended_apps": [],
   "skills": [
     {
+      "name": "threejs-photoreal-lighting-and-gi",
+      "description": "Author physically coherent Three.js lighting, HDRI fill, single-sun ratios, baked irradiance probe grids, practical fixtures, and real-time reflections.",
+      "file": "skills/threejs-photoreal-lighting-and-gi.md",
+      "allowed_tools": []
+    },
+    {
+      "name": "threejs-shadows-gtao-and-grounding",
+      "description": "Build stable cascaded shadow maps, texel-snapped frustums, tight bias tuning, and half-resolution GTAO contact grounding without halos or horizon artifacts.",
+      "file": "skills/threejs-shadows-gtao-and-grounding.md",
+      "allowed_tools": []
+    },
+    {
+      "name": "threejs-atmosphere-exposure-and-bloom",
+      "description": "Implement Rayleigh and Mie sky scattering, aerial perspective, AgX and ACES tone mapping, eye adaptation, 3D LUT color grading, and physically grounded HDR bloom.",
+      "file": "skills/threejs-atmosphere-exposure-and-bloom.md",
+      "allowed_tools": []
+    },
+    {
+      "name": "threejs-custom-shaders-and-tsl",
+      "description": "Author custom GLSL extensions via onBeforeCompile and modern WebGPU TSL NodeMaterial shaders with triplanar mapping, derivative normals, and NaN-safe math.",
+      "file": "skills/threejs-custom-shaders-and-tsl.md",
+      "allowed_tools": []
+    },
+    {
+      "name": "threejs-photoreal-materials-and-water",
+      "description": "Craft authored PBR materials with specular antialiasing, weather wetness, snow, glass dispersion, and photoreal water optics with FFT waves, Fresnel, absorption, and caustics.",
+      "file": "skills/threejs-photoreal-materials-and-water.md",
+      "allowed_tools": []
+    },
+    {
+      "name": "threejs-procedural-worlds-and-vfx",
+      "description": "Construct authored procedural hero geometry, modular architecture, continuous terrain, GPU-instanced wind vegetation, and 5-beat HDR combat VFX without primitive soup.",
+      "file": "skills/threejs-procedural-worlds-and-vfx.md",
+      "allowed_tools": []
+    },
+    {
+      "name": "stylized-cel-anime-and-toon-shading",
+      "description": "Build crisp anime and cel-shaded looks with quantized lighting bands, SDF face shadow maps, distance-compensated ink outlines, rim lights, and color-shifted shadows.",
+      "file": "skills/stylized-cel-anime-and-toon-shading.md",
+      "allowed_tools": []
+    },
+    {
+      "name": "painterly-watercolor-ink-and-comic-styles",
+      "description": "Create painterly oil, watercolor, ink-wash, comic halftone, and cross-hatching rendering styles that stay temporally stable during camera motion.",
+      "file": "skills/painterly-watercolor-ink-and-comic-styles.md",
+      "allowed_tools": []
+    },
+    {
+      "name": "retro-ps1-n64-pixel-and-voxel-aesthetics",
+      "description": "Deliver authentic PS1 vertex-snapped, N64 three-point filtered, ordered-dithered, pixel-art 3D-to-2D, and greedy-meshed voxel aesthetics with comfort controls.",
+      "file": "skills/retro-ps1-n64-pixel-and-voxel-aesthetics.md",
+      "allowed_tools": []
+    },
+    {
+      "name": "low-poly-isometric-clay-and-minimal-craft",
+      "description": "Craft sculpted low-poly silhouettes, isometric orthographic scenes, tactile stop-motion clay shaders, and high-contrast neon or noir lighting hierarchies.",
+      "file": "skills/low-poly-isometric-clay-and-minimal-craft.md",
+      "allowed_tools": []
+    },
+    {
+      "name": "art-direction-cameras-and-visual-qa",
+      "description": "Direct value grouping, target readability, dual-pass FPS viewmodels, spring-arm cameras, temporal stability, and quantitative visual regression gates.",
+      "file": "skills/art-direction-cameras-and-visual-qa.md",
+      "allowed_tools": []
+    },
+    {
+      "name": "threejs-webgl-webgpu-speed-and-budgets",
+      "description": "Enforce strict draw-call, triangle, fill-rate, shadow, and memory budgets using InstancedMesh, BatchedMesh, LOD hysteresis, DPR clamping, and WebGPU compute.",
+      "file": "skills/threejs-webgl-webgpu-speed-and-budgets.md",
+      "allowed_tools": []
+    },
+    {
+      "name": "3d-asset-compression-and-streaming",
+      "description": "Compress glTF and GLB pipelines with KTX2 BasisU GPU textures, Meshopt and Draco geometry compression, power-of-two mipmaps, LOD chains, and progressive streaming.",
+      "file": "skills/3d-asset-compression-and-streaming.md",
+      "allowed_tools": []
+    },
+    {
+      "name": "cpu-zero-alloc-physics-and-profiling",
+      "description": "Eliminate GC stalls with typed-array pools, spatial partitioning, fixed-step physics tuning, Web Worker offloading, and systematic frame-time and GPU profiling.",
+      "file": "skills/cpu-zero-alloc-physics-and-profiling.md",
+      "allowed_tools": []
+    },
+    {
       "name": "game-loop-architecture",
-      "description": "Design deterministic fixed-timestep game loops, explicit game state machines, input decoupling, and zero-allocation update pipelines.",
+      "description": "Design deterministic fixed-timestep game loops, explicit game state machines, input decoupling, zero-allocation update pipelines, and multi-FPS verification.",
       "file": "skills/game-loop-architecture.md",
       "allowed_tools": []
     },
     {
-      "name": "gamedev-studio-coordination",
-      "description": "Coordinate design, engineering, art, audio, and QA around vertical slices, explicit asset contracts, structured playtests, and deterministic ship gates.",
-      "file": "skills/gamedev-studio-coordination.md",
-      "allowed_tools": []
-    },
-    {
-      "name": "godot-scene-and-gdscript",
-      "description": "Structure Godot Engine projects with composable scene trees, signal-up communication, strictly typed GDScript, and deterministic export checks.",
-      "file": "skills/godot-scene-and-gdscript.md",
+      "name": "threejs-playable-scene-qa",
+      "description": "Build and audit playable Three.js scenes for stable frame rates, strict GPU memory disposal, lighting balance, resize resilience, and headless playability QA.",
+      "file": "skills/threejs-playable-scene-qa.md",
       "allowed_tools": []
     },
     {
       "name": "phaser-2d-game-feel",
-      "description": "Craft responsive Phaser 2D gameplay with clean scene lifecycle management, input buffering, coyote time, fair hitboxes, and restrained visual feedback.",
+      "description": "Craft responsive Phaser 2D gameplay with clean scene lifecycle management, input buffering, coyote time, fair hitboxes, hit-stop, pooling, and pixel crispness.",
       "file": "skills/phaser-2d-game-feel.md",
       "allowed_tools": []
     },
     {
-      "name": "threejs-playable-scene-qa",
-      "description": "Build and audit playable Three.js scenes for stable frame rates, strict GPU memory disposal, lighting balance, resize handling, and headless playability QA.",
-      "file": "skills/threejs-playable-scene-qa.md",
+      "name": "godot-scene-and-gdscript",
+      "description": "Structure Godot Engine projects with composable scene trees, signal-up communication, strictly typed GDScript, physics layer discipline, and deterministic exports.",
+      "file": "skills/godot-scene-and-gdscript.md",
       "allowed_tools": []
     },
     {
@@ -44,13 +122,43 @@
       "description": "Architect Unreal Engine gameplay across Blueprints and C++, enforce strict Actor Tick hygiene, manage soft asset references, and profile frame bottlenecks.",
       "file": "skills/unreal-blueprint-and-perf.md",
       "allowed_tools": []
+    },
+    {
+      "name": "unity-playcanvas-and-multi-engine-craft",
+      "description": "Apply production architecture patterns across Unity C#, PlayCanvas, Gelatin 3D, and custom engines including data assets, batching, async loading, and clean exports.",
+      "file": "skills/unity-playcanvas-and-multi-engine-craft.md",
+      "allowed_tools": []
+    },
+    {
+      "name": "gameplay-feel-combat-and-kinesthetics",
+      "description": "Tune responsive movement, combat hitstop, trauma shake, FOV punch, telegraphed enemy AI, encounter pacing, and readable feedback loops across genres.",
+      "file": "skills/gameplay-feel-combat-and-kinesthetics.md",
+      "allowed_tools": []
+    },
+    {
+      "name": "procedural-levels-saves-and-systems",
+      "description": "Build deterministic seeded procedural worlds with reachability guarantees, data-driven loot and economy tables, and versioned checksummed save schemas.",
+      "file": "skills/procedural-levels-saves-and-systems.md",
+      "allowed_tools": []
+    },
+    {
+      "name": "game-audio-and-multiplayer-netcode",
+      "description": "Combine adaptive layered music, procedural SFX, loudness mastering, and deterministic client prediction, server reconciliation, and rollback netcode.",
+      "file": "skills/game-audio-and-multiplayer-netcode.md",
+      "allowed_tools": []
+    },
+    {
+      "name": "gamedev-studio-coordination",
+      "description": "Coordinate design, engineering, art, audio, and QA around vertical slices, explicit asset contracts, structured playtests, and deterministic ship gates.",
+      "file": "skills/gamedev-studio-coordination.md",
+      "allowed_tools": []
     }
   ],
   "seasoning_receipt": {
     "mined_patterns": 0,
-    "curated_lessons": 10,
+    "curated_lessons": 40,
     "knowledge_records": 0,
-    "distilled_skills": 6,
+    "distilled_skills": 24,
     "redactions_applied": 0,
     "built_at": "2026-12-26T00:00:00+00:00"
   },
@@ -58,6 +166,6 @@
     "kind": "local",
     "repo_slug": null,
     "commit_sha": null,
-    "tag": "v1.0.0"
+    "tag": "v2.0.0"
   }
 }

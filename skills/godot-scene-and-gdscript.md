@@ -1,32 +1,27 @@
 ---
 name: godot-scene-and-gdscript
-description: "Structure Godot Engine projects with composable scene trees, signal-up communication, strictly typed GDScript, and deterministic export checks."
+description: "Structure Godot Engine projects with composable scene trees, signal-up communication, strictly typed GDScript, physics layer discipline, and deterministic exports."
 ---
 
 # Godot Scene and GDScript
 
-Use this procedure when building or refactoring 2D or 3D games in Godot Engine with GDScript.
+## Compose an actor with explicit ownership
+Use a CharacterBody root with focused movement, health, interaction and visual children. A reusable health component emits died and health_changed; its parent decides whether to despawn, respawn or award score. Children signal upward and parents call downward, avoiding global singleton discovery for every dependency. Inject dependencies with typed exported references or scene-unique names. Document which node owns timers, pooled children and loaded resources. Avoid deep paths across unrelated branches because an artist reorganizing a scene should not break combat.
 
-## 1. Composition-First Scene Trees
-- Break complex actors into focused reusable child scenes (health component, hitbox component, movement controller, audio bank) rather than monolithic inheritance chains.
-- Follow the signal-up, call-down rule: child scenes emit typed signals upward to notify parents, and parents invoke methods downward on direct children.
-- Avoid fragile deep node path lookups (`get_node` chains across unrelated branches); inject dependencies via exported node references or scene-unique names.
+## Typed state and mutable resources
+Pin Godot and export-template versions. Annotate variables, parameters, return values and arrays, for example var targets: Array[Node2D] = []. Use class_name Resource types for weapon tuning and validate ranges on load. Resources are shared by reference: changing a loaded weapon Resource can modify every actor that uses it. Store runtime ammunition and cooldown on the actor, or duplicate the resource deliberately when per-instance mutation is required. Mark a dependency as optional and guard it explicitly instead of hiding failures behind get_node_or_null everywhere.
 
-## 2. Strict Static Typing in GDScript
-- Annotate all variables, function parameters, return types, and typed arrays (`var speed: float = 240.0`, `var items: Array[String] = []`).
-- Prefer `class_name` on reusable data `Resource` scripts (weapon stats, enemy configs, loot tables) so designers can edit `.tres` assets safely in the Inspector.
-- Separate pure state-transition logic into standalone helper scripts that can be unit tested headlessly without instantiating full visual scenes.
+A health component can declare signal depleted and expose func apply_damage(amount: int) -> void. Clamp the new health to zero, emit changed only on a real change, and emit depleted only on the first transition to zero. This makes repeated overlap callbacks idempotent. Connect the parent once during setup, and disconnect external event-bus connections when leaving the tree. Tests should apply damage twice after death and confirm one death event, then respawn and confirm one new event.
 
-## 3. Physics and Frame Loop Discipline
-- Keep `CharacterBody2D` and `CharacterBody3D` motion, raycasts, and `move_and_slide()` strictly inside `_physics_process(delta)`.
-- Reserve `_process(delta)` for camera smoothing, shader uniforms, animation blending, and HUD updates.
-- Name every physics collision layer in Project Settings and document the layer-and-mask matrix (for example: World, Player, Enemy, Hurtbox, Hitbox, Interactable) so triggers never collide accidentally.
+## Separate simulation from presentation
+Read action intent into a small input state. Perform velocity integration, CharacterBody movement and collision-dependent decisions in _physics_process(delta: float) -> void. Godot 4 move_and_slide uses the body's velocity and internal step; do not multiply velocity by delta before passing through that motion path. Accelerations do use delta. Reserve _process for presentation smoothing, HUD and visual-only effects. Choose an interpolation policy and test at several render rates. Fixed physics alone does not guarantee deterministic floating-point replays across platforms; record authoritative states or use a deterministic simulation layer when that guarantee matters.
 
-## 4. Resource and Memory Hygiene
-- Use `preload()` for small frequently spawned scenes (projectiles, hit effects) and background `ResourceLoader` threading for large levels to avoid frame hitches.
-- Call `queue_free()` rather than immediate `free()` during physics callbacks, and verify freed references with `is_instance_valid()` before calling methods.
+Name collision layers such as World, PlayerBody, EnemyBody, Hurtbox, Attack and Interactable. A layer says what an object is; a mask says what it queries. Write expected interaction pairs in a matrix and verify both Area monitoring and monitorable flags. Keep decorative meshes out of physics. Queue tree mutations and queue_free during physics signals rather than immediately removing a body during a solver callback. After deferred operations, verify is_instance_valid before dereferencing retained nodes.
 
-## 5. Export and Verification Checklist
-- Confirm every resource path matches exact on-disk casing so exports succeed on case-sensitive Linux and mobile filesystems.
-- Run headless smoke verification of startup, main scene load, input actions, and clean quit with zero script errors or orphan node warnings.
-- Test the exported build outside the Godot editor to verify all `.tscn`, `.tres`, shader, and audio dependencies are packaged cleanly.
+## Loading and export boundaries
+Preload small frequently spawned scenes. For large levels request threaded ResourceLoader loading, poll status without blocking each frame, and only attach the completed scene on the main thread. Keep a cancellation generation so a completed old request cannot overwrite a newer transition. Object creation and scene-tree mutation are not automatically thread safe. Free temporary instances on failed transitions and release loading UI state on success, error and cancellation.
+
+Use a named RNG stream per system with persisted seed and state; never let a cosmetic particle draw change the next loot roll. Test resource names on a case-sensitive filesystem. Export presets, import settings and input maps belong in version control; credentials and signing secrets do not. Run a clean import with pinned tools, then a headless startup smoke and a real exported build outside the editor. Headless success cannot validate GPU shaders, controller layouts or audio routing.
+
+## Acceptance and diagnosis
+Exercise main scene load, pause, death, restart and quit without parser errors or orphan warnings. Stress spawn and despawn for ten waves while watching node and resource counts. Check an intentionally missing optional resource and a failed threaded load to verify visible recovery. Validate the layer matrix using an isolated collision scene. Profile physics separately from rendering before replacing scripts with native code. Capture engine version, export target, test seed and actual errors so another developer can reproduce the result rather than relying on an editor-only claim.

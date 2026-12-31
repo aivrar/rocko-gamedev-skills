@@ -1,5 +1,7 @@
 # Rocko GameDev Skills
 
+![Rocko GameDev Skills](https://agentrocko.com/assets/skills/rocko-gamedev-skills-hero.png)
+
 > Official MIT Skill Pack (`v2.0.0`) for [**Agent Rocko**](https://github.com/aivrar/AgentRocko) (`topic:agent-rocko-skill`).
 
 Production-grade game development craft library (**24 deep skills · 40 curated lessons · ~120 KB**) covering photorealistic Three.js and WebGPU rendering, every major visual art style, strict GPU and CPU speed budgets, asset compression and streaming, multi-engine architecture, gameplay kinesthetics, procedural worlds, adaptive audio, and multiplayer netcode.
